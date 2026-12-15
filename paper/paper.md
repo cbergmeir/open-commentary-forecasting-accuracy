@@ -294,7 +294,7 @@ Neither approach is universally correct. They answer different questions. Scale-
 The M4 competition [@makridakis2018m4] is a milestone in large-scale forecasting evaluation, bringing together 100,000 time series across six frequency groups (yearly, quarterly, monthly, weekly, daily, and hourly) and multiple application domains. Its primary metric was sMAPE, supplemented by an overall weighted average (OWA) that combined sMAPE and MASE in equal parts relative to a naive seasonal benchmark. Regrettably, this design embedded the limitations of sMAPE discussed in Section \ref{sec-probabilistic} directly into the competition's headline score, and it was influential enough that sMAPE remains in circulation partly for the purpose of legacy comparisons with M4 results. At the same time, the competition validated important substantive findings: machine learning methods could perform well, global modelling could perform well, simple methods remained competitive, and no single method dominated uniformly across all frequencies and domains.
 Still, it had the classical setup where each time series was seen as a separate task. To accommodate the realities of global models that train across many series, recent benchmark datasets add another layer to the aggregation problem. In this setting, evaluation is often organised around tasks or datasets rather than around individual series alone. For example, a smart-meter dataset may define one task and a retail dataset another. Yet even in these broader settings there is still strong pressure to produce an easily communicable conclusion, ideally a single number that summarises the overall performance of a method to be able to claim a general best method for "forecasting" as a whole. But that single number is the output of several design decisions.
 
-Two prominent recent examples are GIFT-Eval [@aksu2024gifteval] and fev-bench [@shchur2025fevbench], both designed as broad academic benchmarks for comparing methods across many heterogeneous forecasting tasks. Let's first look at GIFT-Eval as it has seen widespread adoption in the machine learning forecasting community. Its public leaderboard first computes MASE at the series level, then takes the median MASE within each task (that is, within each dataset-frequency split), then normalises each task score by the corresponding score of a seasonal naive baseline, and finally aggregates the normalised task scores using a geometric mean across tasks. In compact form, if $M_j$ is the median MASE for task $j$ and $M^{(snaive)}_j$ is the seasonal-naive counterpart, the overall score is
+Two prominent recent examples are GIFT-Eval [@aksu2024gifteval] and fev-bench [@shchur2025fevbench], both designed as broad academic benchmarks for comparing methods across many heterogeneous forecasting tasks. Let's first look at GIFT-Eval, which has seen widespread adoption in the machine learning forecasting community. At the time of writing, its public leaderboard first computes MASE at the series level, then takes the median MASE within each task (that is, within each dataset-frequency split), then normalises each task score by the corresponding score of a seasonal naive baseline, and finally aggregates the normalised task scores using a geometric mean across tasks. Live leaderboard implementations can change their protocols and reported columns; readers should therefore verify the version and exact implementation used in a particular comparison. In compact form, if $M_j$ is the median MASE for task $j$ and $M^{(snaive)}_j$ is the seasonal-naive counterpart, the overall score is
 $$
 \left(\prod_{j=1}^{J} \frac{M_j}{M^{(snaive)}_j}\right)^{1/J}.
 $$
@@ -328,9 +328,6 @@ Having said that, the test should complement the error measures, not substitute 
 
 ## Recommendations for summarising performance
 
-<!-- TODO: polish the following. -->
-\CBtodo{Example visible comment in draft PDF: tighten wording of the industry recommendations and verify consistency with the conclusion.}
-
 The first recommendation is that different processes need to be followed in academia and in industry.
 
 Forecast design should start by understanding the process that will use the forecast. That process determines what is being forecast, at what horizons and levels of aggregation or granularity, and whether users need a mean, one or more quantiles, or a full predictive distribution. If the downstream use is unclear, forecasters should discuss it with users and use domain knowledge to make an explicit, revisable assumption rather than defaulting automatically to a single point forecast. Quantiles are themselves point forecasts, each suited to a different loss [@gneiting2011quantiles]; if several decisions may need to be supported, multiple quantiles or an approximation to the full predictive distribution can preserve information that one summary would discard, and hierarchical approaches can support decisions that depend on different levels of aggregation.
@@ -357,84 +354,86 @@ Our recommendations are therefore straightforward. In practice, start by underst
 
 The broader implication is that evaluation design is itself part of forecasting methodology. A leaderboard, a benchmark table, or a business KPI is only as meaningful as the choices that produced it. If forecasting is to improve in both academia and practice, those choices need to become explicit, technically defensible, and aligned with the decision context they are meant to serve.
 
-# Appendix
+## Use of generative AI
 
-<!-- TODO: Check the appendix, especially Section2, if it is correct. -->
+Generative AI tools were used to assist with initial drafting, revising wording and restructuring text during manuscript preparation. The authors reviewed, edited and take responsibility for the final content.
+
+# Appendix
 
 ## Definitions of Error Measures Used in This Paper {#app-measures}
 
-We use the following notation. Let $y_t$ be the observed value, $\hat y_t$ the point forecast, and $e_t=y_t-\hat y_t$ the forecast error on test observations $t=1,\dots,n$. Let a benchmark forecast be $\hat y_t^{(b)}$ with benchmark error $e_t^{(b)}=y_t-\hat y_t^{(b)}$. Let the training sample have size $T$.
+We use the following notation. Let $y_i$ be the observed value, $\hat y_i$ the point forecast, and $e_i=y_i-\hat y_i$ the forecast error on test observations $i=1,\dots,n$. Let a benchmark forecast be $\hat y_i^{(b)}$ with benchmark error $e_i^{(b)}=y_i-\hat y_i^{(b)}$. Let the training sample be $y_j$ for $j=1,\dots,T$, with $T$ observations.
 
 ### Scale-dependent measures
 
 Mean squared error (MSE):
 $$
-  \mathrm{MSE}=\frac{1}{n}\sum_{t=1}^n e_t^2.
+  \mathrm{MSE}=\frac{1}{n}\sum_{i=1}^n e_i^2.
 $$
 
 Root mean squared error (RMSE):
 $$
-  \mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{t=1}^n e_t^2}.
+  \mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^n e_i^2}.
 $$
 
 Mean absolute error (MAE):
 $$
-  \mathrm{MAE}=\frac{1}{n}\sum_{t=1}^n |e_t|.
+  \mathrm{MAE}=\frac{1}{n}\sum_{i=1}^n |e_i|.
 $$
 
 ### Percentage and ratio-based measures
 
-Mean absolute percentage error (MAPE), defined only when all $y_t\neq 0$:
+Mean absolute percentage error (MAPE), defined only when all $y_i\neq 0$:
 $$
-  \mathrm{MAPE}=\frac{100}{n}\sum_{t=1}^n \left|\frac{e_t}{y_t}\right|.
+  \mathrm{MAPE}=\frac{100}{n}\sum_{i=1}^n \left|\frac{e_i}{y_i}\right|.
 $$
 
 Symmetric MAPE (sMAPE), common form on a $0$--$200$ scale:
 $$
-  \mathrm{sMAPE}=\frac{200}{n}\sum_{t=1}^n \frac{|e_t|}{|y_t|+|\hat y_t|}.
+  \mathrm{sMAPE}=\frac{200}{n}\sum_{i=1}^n \frac{|e_i|}{|y_i|+|\hat y_i|}.
 $$
 
 Weighted absolute percentage error (WAPE):
 $$
-  \mathrm{WAPE}=\frac{\sum_{t=1}^n |e_t|}{\sum_{t=1}^n |y_t|}.
+  \mathrm{WAPE}=\frac{\sum_{i=1}^n |e_i|}{\sum_{i=1}^n |y_i|}.
 $$
 
 Scaled MAE (sMAE, also known as the MAD/MEAN ratio or "weighted MAPE"), using the in-sample mean:
 $$
-  \mathrm{sMAE}=\frac{\frac{1}{n}\sum_{t=1}^n |e_t|}{\frac{1}{T}\sum_{t=1}^T y_t}.
+  \mathrm{sMAE}=\frac{\frac{1}{n}\sum_{i=1}^n |e_i|}{\frac{1}{T}\sum_{j=1}^T y_j}.
 $$
 
 Scaled RMSE (sRMSE), using the in-sample mean:
 $$
-  \mathrm{sRMSE}=\frac{\sqrt{\frac{1}{n}\sum_{t=1}^n e_t^2}}{\frac{1}{T}\sum_{t=1}^T y_t}.
+  \mathrm{sRMSE}=\frac{\sqrt{\frac{1}{n}\sum_{i=1}^n e_i^2}}{\frac{1}{T}\sum_{j=1}^T y_j}.
 $$
 
 ### Scaled measures using training-data benchmarks
 
 Mean absolute scaled error (MASE), non-seasonal form:
 $$
-  \mathrm{MASE}=\frac{\frac{1}{n}\sum_{t=1}^n |e_t|}{\frac{1}{T-1}\sum_{t=2}^T |y_t-y_{t-1}|}.
+  \mathrm{MASE}=\frac{\frac{1}{n}\sum_{i=1}^n |e_i|}{\frac{1}{T-1}\sum_{j=2}^T |y_j-y_{j-1}|}.
 $$
 
 Root mean squared scaled error (RMSSE), non-seasonal form:
 $$
-  \mathrm{RMSSE}=\sqrt{\frac{\frac{1}{n}\sum_{t=1}^n e_t^2}{\frac{1}{T-1}\sum_{t=2}^T (y_t-y_{t-1})^2}}.
+  \mathrm{RMSSE}=\sqrt{\frac{\frac{1}{n}\sum_{i=1}^n e_i^2}{\frac{1}{T-1}\sum_{j=2}^T (y_j-y_{j-1})^2}}.
 $$
 
-For seasonal period $m$, the usual seasonal variants replace first differences by seasonal differences, i.e., $y_t-y_{t-m}$, and use $t=m+1,\dots,T$ in the denominator.
+For seasonal period $m$, the usual seasonal variants replace first differences by seasonal differences, i.e., $y_j-y_{j-m}$, and use $j=m+1,\dots,T$ in the denominator.
 
 ### Relative measures against an explicit benchmark
 
 Relative MAE:
 $$
   \mathrm{rMAE}=\frac{\mathrm{MAE}(\hat y)}{\mathrm{MAE}(\hat y^{(b)})}=
-  \frac{\frac{1}{n}\sum_{t=1}^n |e_t|}{\frac{1}{n}\sum_{t=1}^n |e_t^{(b)}|}.
+  \frac{\frac{1}{n}\sum_{i=1}^n |e_i|}{\frac{1}{n}\sum_{i=1}^n |e_i^{(b)}|}.
 $$
 
 Relative RMSE:
 $$
   \mathrm{rRMSE}=\frac{\mathrm{RMSE}(\hat y)}{\mathrm{RMSE}(\hat y^{(b)})}=
-  \frac{\sqrt{\frac{1}{n}\sum_{t=1}^n e_t^2}}{\sqrt{\frac{1}{n}\sum_{t=1}^n (e_t^{(b)})^2}}.
+  \frac{\sqrt{\frac{1}{n}\sum_{i=1}^n e_i^2}}{\sqrt{\frac{1}{n}\sum_{i=1}^n (e_i^{(b)})^2}}.
 $$
 
 Interpretation: values below $1$ indicate improvement over the benchmark, and values above $1$ indicate deterioration.
@@ -442,7 +441,7 @@ Interpretation: values below $1$ indicate improvement over the benchmark, and va
 Forecast value added (FVA), shown here for RMSE (any other error measure, e.g., RMSSE averaged across series, can be used instead):
 $$
   \mathrm{FVA}=1-\frac{\mathrm{RMSE}(\hat y)}{\mathrm{RMSE}(\hat y^{(b)})}=
-  1-\frac{\sqrt{\frac{1}{n}\sum_{t=1}^n e_t^2}}{\sqrt{\frac{1}{n}\sum_{t=1}^n (e_t^{(b)})^2}}.
+  1-\frac{\sqrt{\frac{1}{n}\sum_{i=1}^n e_i^2}}{\sqrt{\frac{1}{n}\sum_{i=1}^n (e_i^{(b)})^2}}.
 $$
 
 Interpretation: the proportion by which the error of the benchmark is reduced; positive values indicate improvement, and negative values indicate deterioration. With RMSE, $\mathrm{FVA}=1-\mathrm{rRMSE}$. The MSE-based skill score used in meteorology and energy forecasting [@Murphy1988Skill] is $1-\mathrm{rRMSE}^2$.
